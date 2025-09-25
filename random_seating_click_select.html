@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>랜덤 자리배치 (선택 칸 랜덤)</title>
+  <style>
+    body {
+      background: #0b1020;
+      color: #e5e7eb;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 16px;
+    }
+    h1 { color: #22d3ee; }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(11, 50px);
+      grid-auto-rows: 50px;
+      gap: 5px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .desk {
+      border: 1px solid #334155;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      user-select: none;
+      cursor: pointer;
+      background: #1f2937;
+      color: #64748b;
+      transition: background 0.2s, color 0.2s;
+    }
+    .desk.selected {
+      background: #0ea5e9;
+      color: #fff;
+    }
+    .desk.empty {
+      color: #64748b;
+    }
+    input[type="number"] {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      width: 80px;
+      text-align: center;
+    }
+    button {
+      padding: 10px 14px;
+      margin: 8px;
+      background: #06b6d4;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <h1>랜덤 자리배치 (선택 칸 랜덤)</h1>
+
+  <label>학생 수 (1~88): 
+    <input type="number" id="studentCount" min="1" max="88" value="24">
+  </label>
+  <br>
+  <button onclick="randomizeSeats()">랜덤 배치</button>
+  <button onclick="clearSeats()">초기화</button>
+
+  <div id="grid"></div>
+
+  <script>
+    const cols = 11;
+    const rows = 8;
+    const totalSeats = cols * rows;
+    const grid = document.getElementById('grid');
+
+    // 처음 11x8 그리드 생성
+    function generateGrid() {
+      grid.innerHTML = '';
+      for (let i = 0; i < totalSeats; i++) {
+        const desk = document.createElement('div');
+        desk.className = 'desk empty';
+        desk.textContent = '-';
+        desk.addEventListener('click', () => {
+          desk.classList.toggle('selected');
+        });
+        grid.appendChild(desk);
+      }
+    }
+
+    // 랜덤 자리 배치 (선택된 자리만 대상)
+    function randomizeSeats() {
+      const count = parseInt(document.getElementById('studentCount').value);
+
+      const selectedDesks = Array.from(document.querySelectorAll('.desk.selected'));
+
+      if (selectedDesks.length === 0) {
+        alert('먼저 자리를 선택해주세요.');
+        return;
+      }
+
+      if (count < 1 || count > selectedDesks.length) {
+        alert('학생 수는 1 이상이고, 선택된 자리 수 이하여야 합니다.');
+        return;
+      }
+
+      // 선택된 칸 순서를 랜덤으로 섞기
+      const shuffledDesks = selectedDesks.sort(() => Math.random() - 0.5);
+
+      // 1 ~ 학생 수 배열
+      const students = Array.from({length: count}, (_, i) => i + 1);
+
+      // 모든 선택 칸 초기화
+      selectedDesks.forEach(desk => {
+        desk.textContent = '-';
+        desk.classList.add('empty');
+      });
+
+      // 학생 랜덤 배치
+      students.forEach((num, idx) => {
+        shuffledDesks[idx].textContent = num;
+        shuffledDesks[idx].classList.remove('empty');
+      });
+    }
+
+    // 초기화 (학생 번호만 삭제, 선택 상태 유지)
+    function clearSeats() {
+      document.querySelectorAll('.desk.selected').forEach(desk => {
+        desk.textContent = '-';
+        desk.classList.add('empty');
+      });
+    }
+
+    // 페이지 로드 시 그리드 생성
+    generateGrid();
+  </script>
+</body>
+</html>
